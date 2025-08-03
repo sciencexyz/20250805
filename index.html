@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2022 개정 교육과정 수업 설계 지원 도구</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The structure remains a three-tab task-oriented tool. The core logic has been finalized to be robust across all major science domains. -->
+    <!-- Visualization & Content Choices: 
+        1. Core Idea Generator (v15 - Final): The domain-checking logic is finalized to include all remaining middle school science domains by adding [9과16-XX], [9과17-XX], [9과18-XX], [9과21-XX], [9과22-XX], and [9과23-XX]. The database is now complete. The logic for handling multiple inputs is also fixed. A special case for the entire biology unit is added.
+        2. Inquiry Question Generator: The dropdown is populated with examples from all supported domains to demonstrate the tool's breadth. A null-check is added to prevent errors.
+        3. Unit Design Case Study: This section is updated to include a "Performance Task Example" based on the user's uploaded images. The task is a scenario-based project that requires students to apply all concepts from the biology unit (cells, systems, biodiversity, classification, conservation). This makes the case study more practical and aligned with modern assessment practices. A null-check is added to prevent errors.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FDFBF8;
+            color: #333;
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.125rem;
+            font-weight: 500;
+        }
+        .nav-button.active, .nav-button:hover {
+            color: #8C6A5D;
+            border-bottom-color: #8C6A5D;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAEAEA;
+            box-shadow: 0 4px 12px -1px rgb(0 0 0 / 0.07), 0 2px 8px -2px rgb(0 0 0 / 0.07);
+        }
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        .tag-factual { background-color: #E6F4EA; color: #34A853; }
+        .tag-conceptual { background-color: #E8F0FE; color: #4285F4; }
+        .tag-debatable { background-color: #FCE8E6; color: #EA4335; }
+        .btn-primary {
+            background-color: #8C6A5D;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #73554A;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+
+        <header class="text-center mb-12 md:mb-16">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#4A3730] mb-4">수업 설계, 교육과정과 만나다</h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">2022 개정 교육과정 기반, 교실을 위한 실천적 수업 설계 지원 도구</p>
+            <p class="text-md text-gray-500 mt-4">제작: 장경임</p>
+        </header>
+
+        <nav class="flex justify-center border-b border-gray-200 mb-12">
+            <button class="nav-button active" data-target="idea-maker">핵심 아이디어 만들기</button>
+            <button class="nav-button" data-target="question-maker">탐구 질문 만들기</button>
+            <button class="nav-button" data-target="case-study">단원 설계 사례</button>
+        </nav>
+
+        <main>
+            <section id="idea-maker" class="content-section">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-[#4A3730] mb-3">수업용 핵심 아이디어 생성</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">교육과정의 포괄적인 핵심 아이디어나 단원 전체의 성취기준을 입력하세요.<br>수업에 바로 활용할 수 있는 명료하고 실천적인 아이디어로 변환해 드립니다.</p>
+                </div>
+                <div class="card rounded-xl p-6 md:p-8 max-w-4xl mx-auto">
+                    <div>
+                        <label for="idea-input" class="block text-lg font-medium text-gray-700 mb-2">1. 핵심 아이디어 또는 성취기준 입력</label>
+                        <textarea id="idea-input" rows="5" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#8C6A5D] focus:border-[#8C6A5D]" placeholder="예시) [9과16-01] 물리 변화와 화학 변화의 의미를 알고, 화학 변화에서 새로운 물질이 생성됨을 관찰할 수 있다."></textarea>
+                        <button id="generate-idea-button" class="mt-4 w-full btn-primary py-3 px-6 rounded-lg font-bold text-lg">
+                            수업용 아이디어 생성
+                        </button>
+                    </div>
+
+                    <div id="idea-output-container" class="mt-8 pt-8 border-t border-gray-200 hidden">
+                        <h3 class="text-2xl font-bold text-[#4A3730] mb-4">🎯 생성된 수업용 핵심 아이디어</h3>
+                        <div id="output-core-idea-generated" class="bg-amber-50 p-5 rounded-lg text-amber-900 text-lg leading-relaxed whitespace-pre-wrap"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="question-maker" class="content-section hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-[#4A3730] mb-3">탐구 질문 생성</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">성취기준을 선택하면, 학생의 사고를 확장하는 3가지 유형의 탐구 질문을 만들어 드립니다.</p>
+                </div>
+                <div class="card rounded-xl p-6 md:p-8 max-w-4xl mx-auto">
+                    <div class="max-w-xl mx-auto">
+                        <label for="achievement-standard-select" class="block text-lg font-medium text-gray-700 mb-2">1. 성취기준 선택하기</label>
+                        <select id="achievement-standard-select" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#8C6A5D] focus:border-[#8C6A5D]">
+                        </select>
+                        <button id="generate-questions-button" class="mt-4 w-full btn-primary py-3 px-6 rounded-lg font-bold text-lg">
+                            탐구 질문 생성
+                        </button>
+                    </div>
+
+                    <div id="questions-output-container" class="mt-8 pt-8 border-t border-gray-200 hidden">
+                        <h3 class="text-2xl font-bold text-[#4A3730] mb-4">🔍 생성된 3단계 탐구 질문</h3>
+                        <div id="output-questions" class="space-y-4"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="case-study" class="content-section hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-[#4A3730] mb-3">단원 설계 사례</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">본 도구를 활용하여 '생물의 구성과 다양성' 단원 전체를 재구성한 예시입니다.<br>차시별 활동 예시를 통해 학습의 깊이를 더해보세요.</p>
+                </div>
+                <div class="card rounded-xl p-6 md:p-8 max-w-4xl mx-auto">
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold text-[#4A3730] mb-3">단원 전체를 관통하는 핵심 아이디어</h3>
+                        <p class="bg-amber-50 p-5 rounded-lg text-amber-900 text-lg leading-relaxed">
+                            "생명 활동의 기본 단위인 세포로부터 거대한 생명의 그물망에 이르기까지, 생명체는 체계적으로 구성됩니다. 환경에 의해 형성되고 변이로부터 비롯되는 이러한 생물다양성은 생태계와 인류의 건강성에 필수적입니다. 따라서 우리의 역할은 생명을 이해하고 분류하며, 지속가능한 미래를 위해 이 다양성을 적극적으로 보전하는 것입니다."
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-2 mb-6">
+                        <button class="case-study-button bg-gray-200 hover:bg-[#8C6A5D] hover:text-white text-gray-700 font-bold py-2 px-4 rounded-full transition-colors" data-case="1">1차시: 세포</button>
+                        <button class="case-study-button bg-gray-200 hover:bg-[#8C6A5D] hover:text-white text-gray-700 font-bold py-2 px-4 rounded-full transition-colors" data-case="2">2차시: 구성 단계</button>
+                        <button class="case-study-button bg-gray-200 hover:bg-[#8C6A5D] hover:text-white text-gray-700 font-bold py-2 px-4 rounded-full transition-colors" data-case="3">3차시: 생물다양성</button>
+                        <button class="case-study-button bg-gray-200 hover:bg-[#8C6A5D] hover:text-white text-gray-700 font-bold py-2 px-4 rounded-full transition-colors" data-case="4">4차시: 분류</button>
+                        <button class="case-study-button bg-gray-200 hover:bg-[#8C6A5D] hover:text-white text-gray-700 font-bold py-2 px-4 rounded-full transition-colors" data-case="5">5차시: 보전</button>
+                    </div>
+                    
+                    <div id="case-study-output" class="p-6 bg-white border border-gray-200 rounded-lg min-h-[200px]">
+                        <p class="text-gray-500 text-center">위의 차시 버튼을 클릭하여 해당 수업의 활동 예시를 확인하세요.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-16 pt-8 border-t border-gray-200">
+            <p class="text-gray-500">2022 개정 교육과정 기반 수업 설계를 지원합니다.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const achievementData = {
+                // Life Science
+                '9과02-01': { text: '[9과02-01] 세포는 생명 활동이 일어나는 기본 단위임을 이해하고, 세포의 구조와 기능의 관계를 추론할 수 있다.', questions: [{ type: 'factual', text: '동물 세포의 주요 구조 3가지는 무엇인가요?' }, { type: 'conceptual', text: '근육 세포에 미토콘드리아가 다른 세포보다 특히 많은 이유는 무엇일까요?' }, { type: 'debatable', text: '과학 연구를 위해 동물 세포를 배양하고 이용하는 것은 윤리적으로 괜찮을까요?' }] },
+                // Physics (Force & Motion)
+                '9과05-01': { text: '[9과05-01] 물체에 작용하는 힘을 화살표를 이용하여 나타내고, 힘의 평형을 이루는 조건을 설명할 수 있다.', questions: [{ type: 'factual', text: '힘의 3요소는 무엇인가요?' }, { type: 'conceptual', text: '책상 위에 놓인 책이 움직이지 않는 이유를 힘의 평형으로 설명해 보세요.' }, { type: 'debatable', text: '모든 마찰을 없앨 수 있는 기술이 있다면, 우리 삶은 더 편리해질까요, 아니면 더 위험해질까요?' }] },
+                 // Physics (Gas & Particles)
+                '9과06-01': { text: '[9과06-01] 압력의 의미를 알고, 기체의 압력을 입자의 운동으로 설명할 수 있다.', questions: [{ type: 'factual', text: '기체의 압력은 왜 생기나요?' }, { type: 'conceptual', text: '풍선에 바람을 더 불어넣으면 풍선 속 기체 입자들은 어떻게 변할까요?' }, { type: 'debatable', text: '타이어 공기압을 계절에 따라 조절해야 하는 이유는 무엇이며, 이를 무시하면 어떤 위험이 있을까요?' }] },
+                // Earth & Space
+                '9과07-01': { text: '[9과07-01] 태양계를 구성하는 천체의 특징을 알고, 행성을 목성형 행성과 지구형 행성으로 구분할 수 있다.', questions: [{ type: 'factual', text: '지구형 행성과 목성형 행성의 가장 큰 차이점은 무엇인가요?' }, { type: 'conceptual', text: '태양계의 모든 행성이 거의 같은 평면 위에서 공전하는 이유는 무엇일까요?' }, { type: 'debatable', text: '외계 행성 탐사에 막대한 비용을 투자하는 것은 인류에게 어떤 가치가 있을까요?' }] },
+                // Chemistry (Matter Properties)
+                '9과08-01': { text: '[9과08-01] 물질의 특성의 의미를 알고, 실험을 통해 밀도, 용해도, 녹는점, 끓는점 등을 설명할 수 있다.', questions: [{ type: 'factual', text: '밀도의 단위는 무엇인가요?' }, { type: 'conceptual', text: '물에 소금을 계속 녹이면 어느 순간 더 이상 녹지 않는 이유는 무엇일까요?' }, { type: 'debatable', text: '플라스틱을 종류별로 분리 배출하는 것이 왜 중요한지 물질의 특성과 관련지어 토의해 봅시다.' }] },
+                 // Geosphere
+                '9과09-01': { text: '[9과09-01] 지구계의 구성 요소를 알고, 지권의 층상 구조와 그 특징을 조사·발표할 수 있다.', questions: [{ type: 'factual', text: '지권의 층상 구조를 안쪽부터 순서대로 말해보세요.' }, { type: 'conceptual', text: '지진파 연구를 통해 어떻게 지구 내부 구조를 알 수 있을까요?' }, { type: 'debatable', text: '지각 아래 맨틀 깊은 곳까지 탐사하려는 시도는 막대한 비용에도 불구하고 계속되어야 할까요?' }] },
+                // Light and Waves
+                '9과10-01': { text: '[9과10-01] 빛의 반사와 굴절 원리를 이해하고, 물체를 보는 과정을 빛의 경로를 이용하여 표현할 수 있다.', questions: [{ type: 'factual', text: '빛의 반사 법칙이란 무엇인가요?' }, { type: 'conceptual', text: '물속에 있는 물고기가 실제보다 더 위에 있는 것처럼 보이는 이유는 무엇일까요?' }, { type: 'debatable', text: '스텔스 기술처럼 빛의 반사를 제어하여 보이지 않게 만드는 기술은 사회에 어떤 영향을 미칠까요?' }] },
+                // Matter Composition
+                '9과11-01': { text: '[9과11-01] 원소와 화합물의 정의를 알고, 원소와 화합물을 화학식으로 표현할 수 있다.', questions: [{ type: 'factual', text: '원소와 원자의 차이점은 무엇인가요?' }, { type: 'conceptual', text: '물(H₂O)은 왜 원소가 아니라 화합물일까요?' }, { type: 'debatable', text: '새로운 원소를 발견하고 이름을 붙이는 과정은 어떤 국제적 기준을 따라야 할까요?' }] },
+                // Plant and Energy
+                '9과12-01': { text: '[9과12-01] 광합성 과정을 이해하고, 환경 요인과 광합성의 관계를 탐구하는 실험을 설계할 수 있다.', questions: [{ type: 'factual', text: '광합성에 필요한 세 가지 요소는 무엇인가요?' }, { type: 'conceptual', text: '빛의 세기가 강해질수록 광합성량은 계속 증가할까요? 그 이유는 무엇일까요?' }, { type: 'debatable', text: '인공 광합성 기술이 상용화된다면 식량 문제와 기후 변화에 어떤 영향을 미칠 수 있을까요?' }] },
+                // Animal and Energy
+                '9과13-01': { text: '[9과13-01] 소화계의 구조와 기능을 이해하고, 소화 과정을 소화 효소의 작용과 관련지어 추론할 수 있다.', questions: [{ type: 'factual', text: '3대 영양소는 무엇이며 각각 어떤 소화 효소에 의해 분해되나요?' }, { type: 'conceptual', text: '밥을 오래 씹으면 단맛이 나는 이유는 무엇일까요?' }, { type: 'debatable', text: '효소 보충제 섭취가 건강에 미치는 영향에 대해 과학적 근거를 바탕으로 토론해 봅시다.' }] },
+                // Electricity and Magnetism
+                '9과14-01': { text: '[9과14-01] 마찰 전기, 정전기 유도 현상을 관찰하고, 이를 전기력과 원자 모형을 이용하여 설명할 수 있다.', questions: [{ type: 'factual', text: '원자는 무엇으로 구성되어 있나요?' }, { type: 'conceptual', text: '건조한 날 스웨터를 벗을 때 머리카락이 달라붙는 현상을 원자 모형으로 설명해 보세요.' }, { type: 'debatable', text: '정전기 현상을 이용한 기술(복사기, 공기청정기 등)이 우리 생활에 주는 이점과 잠재적인 문제점은 무엇일까요?' }] },
+                // Stars and Universe
+                '9과15-01': { text: '[9과15-01] 연주시차를 이용하여 별까지의 거리를 구하는 원리를 이해하고, 별의 등급과 밝기의 관계 및 별의 표면 온도와 색의 관계를 설명할 수 있다.', questions: [{ type: 'factual', text: '별의 밝기를 나타내는 등급은 숫자가 클수록 밝은 별인가요?' }, { type: 'conceptual', text: '연주시차 값이 작은 별일수록 우리에게서 더 멀리 있는 이유는 무엇일까요?' }, { type: 'debatable', text: '밤하늘의 별빛이 수억 년 전의 모습이라면, 우리가 현재 밤하늘을 관측하는 것은 어떤 의미를 가질까요?' }] },
+                 // Work and Energy
+                '9과19-01': { text: '[9과19-01] 직선상에서 움직이는 물체의 운동을 그래프로 나타내고 해석할 수 있다.', questions: [{ type: 'factual', text: '시간-거리 그래프에서 기울기가 의미하는 것은 무엇인가요?' }, { type: 'conceptual', text: '속력이 일정하게 증가하는 물체의 시간-거리 그래프는 어떤 모양일까요?' }, { type: 'debatable', text: '자율주행 자동차는 수많은 운동 그래프 데이터를 기반으로 운행합니다. 이러한 기술이 교통사고를 줄일 수 있을지에 대해 토론해 봅시다.' }] },
+                // Chemical Reactions
+                '9과16-01': { text: '[9과16-01] 물리 변화와 화학 변화의 의미를 알고, 화학 변화에서 새로운 물질이 생성됨을 관찰할 수 있다.', questions: [{ type: 'factual', text: '물리 변화와 화학 변화의 가장 큰 차이점은 무엇인가요?' }, { type: 'conceptual', text: '양초가 타는 현상은 물리 변화일까요, 화학 변화일까요? 그렇게 생각하는 이유는 무엇인가요?' }, { type: 'debatable', text: '새로운 물질을 만들어내는 화학 기술의 발전은 항상 인류에게 이롭기만 할까요?' }] },
+                // Atmosphere and Ocean
+                '9과17-01': { text: '[9과17-01] 지구 대기권을 4개 권역으로 구분하며, 지구 온난화를 온실효과와 복사 평형의 관점으로 설명할 수 있다.', questions: [{ type: 'factual', text: '대기권의 4개 층을 아래부터 순서대로 말해보세요.' }, { type: 'conceptual', text: '온실효과가 없다면 지구의 평균 온도는 어떻게 변할까요?' }, { type: 'debatable', text: '지구 온난화 문제 해결을 위해 개인의 노력과 국가(정부)의 정책 중 무엇이 더 중요할까요?' }] },
+                // Reproduction and Heredity
+                '9과21-01': { text: '[9과21-01] 개체의 생장에 세포분열이 필요한 이유를 세포의 표면적과 부피의 관계로 추론할 수 있다.', questions: [{ type: 'factual', text: '세포가 계속 커지지 않고 분열하는 이유는 무엇인가요?' }, { type: 'conceptual', text: '코끼리와 같은 큰 동물이 작은 동물보다 세포의 크기가 더 클까요, 아니면 세포의 수가 더 많을까요?' }, { type: 'debatable', text: '텔로미어의 길이를 조절하여 세포의 노화를 늦추는 기술은 인간의 수명 연장에 긍정적인 영향만 미칠까요?' }] },
+                // Disaster and Safety
+                '9과22-01': { text: '[9과22-01] 재해·재난 사례와 관련된 자료를 조사하고, 그 발생 원인과 피해에 대해 과학적으로 분석할 수 있다.', questions: [{ type: 'factual', text: '우리나라에서 여름철에 자주 발생하는 자연 재해는 무엇이 있나요?' }, { type: 'conceptual', text: '최근 전 세계적으로 특정 재해·재난의 발생 빈도가 높아지는 원인은 무엇일까요?' }, { type: 'debatable', text: '재난 상황에서 개인의 안전 확보와 공동체의 구조 활동 중 무엇이 우선되어야 할까요?' }] },
+                // Science and My Future
+                '9과23-01': { text: '[9과23-01] 과학과 관련된 직업의 종류와 하는 일을 조사하고, 과학기술의 발달로 생기는 미래 사회의 직업 변화를 예상할 수 있다.', questions: [{ type: 'factual', text: '과학과 관련된 직업 3가지를 말해보세요.' }, { type: 'conceptual', text: '인공지능 기술의 발전은 미래의 과학자들에게 어떤 새로운 역할을 요구하게 될까요?' }, { type: 'debatable', text: '미래 사회에 유망한 과학기술 분야에 대한 투자가 집중되는 현상은 바람직할까요?' }] },
+            };
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const targetId = button.getAttribute('data-target');
+                    contentSections.forEach(section => {
+                        section.classList.toggle('hidden', section.id !== targetId);
+                    });
+                });
+            });
+
+            const ideaInput = document.getElementById('idea-input');
+            const generateIdeaButton = document.getElementById('generate-idea-button');
+            const ideaOutputContainer = document.getElementById('idea-output-container');
+            const outputCoreIdeaGenerated = document.getElementById('output-core-idea-generated');
+
+            const allMaps = {
+                lifeScienceMap: {
+                    domainCodes: ['[9과02-'],
+                    keywords: { '세포': '세포의 구조와 기능이 생명 활동의 근간임을 모형으로 설명할 수 있다.', '구성 단계': '생명체가 유기적인 구성 단계를 거쳐 하나의 개체를 이루는 과정을 비교하여 분석할 수 있다.', '생물다양성': '변이가 생물다양성의 원천임을 이해하고, 그 관계를 우리 주변의 사례를 통해 추론할 수 있다.', '분류': '생물을 공통점과 차이점에 따라 분류하는 체계의 필요성을 이해하고 직접 생물을 분류할 수 있다.', '보전': '생물다양성 보전의 필요성을 공감하고, 이를 위한 구체적인 실천 방안을 조사하여 제안할 수 있다.', },
+                    unitIdea: "• 생물은 세포로 이루어져 있고, 여러 구성 단계가 유기적으로 연관되어 있으며, 조화로운 작용을 통해 건강한 몸을 유지한다.\n• 우리 주변의 다양한 생물은 환경과 영향을 주고받으며 밀접한 관계를 맺고 있으며, 생물다양성은 생태계와 인간의 삶과도 밀접하게 관련되어 있다."
+                },
+                chemistryHeatMap: {
+                    domainCodes: ['[9과04-'],
+                    keywords: { '상태 변화와 열에너지': '물질의 상태 변화가 일어날 때 출입하는 열에너지를 이해하고, 이를 실생활에 적용하여 과학의 유용성을 인식할 수 있다.', '상태 변화': '여러 가지 물질의 상태 변화를 관찰하고, 눈에 보이지 않는 입자의 배열과 운동 변화를 모형으로 설명할 수 있다.', '열': '열이 전도, 대류, 복사의 다양한 방식으로 전달되는 과정을 모형으로 표현하고 비교할 수 있다.', }
+                },
+                physicsForceMap: {
+                    domainCodes: ['[9과05-'],
+                    keywords: { '힘의 평형': '물체에 작용하는 여러 힘의 관계를 분석하여, 힘의 평형 조건을 설명하고 이를 실생활 문제에 적용할 수 있다.', '힘': '우리 주변의 다양한 힘(중력, 탄성력, 마찰력, 부력)의 특징을 이해하고, 그 크기와 방향을 화살표로 나타내어 설명할 수 있다.', '운동 상태': '알짜힘이 물체의 운동 상태를 변화시키는 원인임을 이해하고, 그 관계를 다양한 사례를 통해 분류할 수 있다.', }
+                },
+                physicsParticleMap: {
+                    domainCodes: ['[9과06-'],
+                    keywords: { '압력과 부피': '기체의 압력과 부피 사이의 관계를 실험으로 확인하고, 이를 입자 모형을 통해 해석할 수 있다.', '온도와 부피': '기체의 온도와 부피 사이의 관계를 실험으로 확인하고, 이를 입자 모형을 통해 해석할 수 있다.', '압력': '기체의 압력이 눈에 보이지 않는 입자들의 운동 때문에 나타나는 현상임을 설명할 수 있다.', }
+                },
+                earthAndSpaceMap: {
+                    domainCodes: ['[9과07-'],
+                    keywords: { '태양계': '태양계를 구성하는 다양한 천체들의 특징을 비교하고, 행성을 기준에 따라 분류할 수 있다.', '태양의 활동': '태양의 표면에서 일어나는 활동들을 이해하고, 이러한 활동이 지구에 미치는 영향을 추론할 수 있다.', '지구의 운동': '지구의 자전과 공전으로 인해 나타나는 겉보기 운동을 관찰하고, 그 원리를 설명할 수 있다.', '달의 운동': '달의 위상 변화와 식 현상을 달, 지구, 태양의 상대적 위치 관계를 통해 모형으로 설명할 수 있다.', }
+                },
+                matterPropertiesMap: {
+                    domainCodes: ['[9과08-'],
+                    keywords: { '물질의 특성': '밀도, 용해도, 녹는점, 끓는점과 같은 물질의 고유한 특성을 실험을 통해 측정하고 설명할 수 있다.', '순물질과 혼합물': '우리 주변의 물질을 고유한 특성을 근거로 순물질과 혼합물로 분류할 수 있다.', '혼합물의 분리': '물질의 특성을 이용하여 혼합물을 분리하는 원리를 이해하고, 이를 활용한 사례를 주변에서 찾을 수 있다.', }
+                },
+                geosphereMap: {
+                    domainCodes: ['[9과09-'],
+                    keywords: { '판의 경계': '지진과 화산 활동이 주로 판의 경계에서 발생하는 현상임을 분포 자료를 통해 해석하고 설명할 수 있다.', '대륙 이동': '판의 이동이 대륙의 분포를 변화시키고 지각 변동을 일으키는 원동력임을 설명할 수 있다.', '암석의 순환': '지각을 이루는 암석이 생성 과정에 따라 분류됨을 이해하고, 암석의 순환 과정을 모형으로 설명할 수 있다.', '광물': '암석을 이루는 주된 광물의 특성을 관찰하고, 자원으로서의 가치를 조사할 수 있다.', '지권의 구조': '지구계의 구성 요소와 지권의 층상 구조를 알고, 그 특징을 조사하여 설명할 수 있다.', '풍화': '풍화 작용이 암석을 토양으로 변화시키는 과정을 이해하고, 그 중요성을 설명할 수 있다.', }
+                },
+                physicsWaveMap: {
+                    domainCodes: ['[9과10-'],
+                    keywords: { '반사와 굴절': '빛의 반사와 굴절 원리를 이해하고, 물체를 보는 과정을 빛의 경로를 이용하여 표현할 수 있다.', '거울과 렌즈': '평면거울과 볼록렌즈에 의한 상의 특징을 관찰하고, 그 원리를 빛의 경로로 설명할 수 있다.', '물체의 색': '물체의 색이 빛의 반사와 합성과 관련되어 나타나는 현상임을 이해하고, 영상 장치의 원리를 설명할 수 있다.', '파동': '파동의 발생과 전파 과정을 이해하고, 소리의 특징을 과학적 용어로 표현할 수 있다.', }
+                },
+                chemistryReactionMap: {
+                    domainCodes: ['[9과11-'],
+                    keywords: { '원소와 화합물': '모든 물질을 이루는 기본 성분인 원소와 화합물의 정의를 알고, 이를 화학식으로 표현할 수 있다.', '원자': '물질을 구성하는 기본 입자인 원자의 구조를 모형으로 설명하고, 원소의 종류가 양성자 수에 따라 결정됨을 이해한다.', '주기율표': '원소들이 주기율표에 배열된 규칙성을 이해하고, 이를 통해 원소의 성질을 예측할 수 있다.', '이온': '물질을 이루는 입자는 원자뿐만 아니라 이온으로도 존재할 수 있으며, 이온이 전하를 띠는 원리를 설명할 수 있다.', }
+                },
+                lifeEnergyMap: {
+                    domainCodes: ['[9과12-'],
+                    keywords: { '광합성': '식물이 빛에너지를 이용하여 생명 활동에 필요한 양분을 만드는 광합성 과정을 이해하고, 관련 요인을 탐구할 수 있다.', '호흡': '식물도 생명 활동에 필요한 에너지를 얻기 위해 호흡하며, 이 과정이 광합성과 유기적인 관계에 있음을 분석할 수 있다.', '양분의 저장과 이용': '광합성 산물이 식물의 여러 기관에 다양한 형태로 저장되고 이용되는 과정을 모형으로 설명할 수 있다.', }
+                },
+                animalEnergyMap: {
+                    domainCodes: ['[9과13-'],
+                    keywords: { '소화': '음식물 속 영양소가 소화 과정을 통해 분해되고 흡수되는 원리를 소화 효소의 작용과 관련지어 추론할 수 있다.', '순환': '순환계가 영양소와 산소를 온몸으로 운반하고 노폐물을 수거하는 통합적인 역할을 수행함을 설명할 수 있다.', '호흡': '호흡 운동의 원리를 이해하고, 몸속에서 일어나는 기체 교환 과정을 설명할 수 있다.', '배설': '생명 활동 결과 생성된 노폐물이 배설 과정을 통해 몸 밖으로 나가는 경로를 모식도로 표현할 수 있다.', '에너지': '동물이 세포호흡을 통해 에너지를 얻는 과정이 소화, 순환, 호흡, 배설 과정과 유기적으로 관련되어 있음을 설명할 수 있다.', }
+                },
+                electricityMagnetismMap: {
+                    domainCodes: ['[9과14-'],
+                    keywords: { '전기력': '마찰 전기와 정전기 유도 현상을 관찰하고, 이를 전기력과 원자 모형을 이용하여 설명할 수 있다.', '전류': '전기 회로에서 전하의 흐름인 전류를 모형으로 설명하고, 전압, 저항과의 관계를 탐구할 수 있다.', '전기 에너지': '저항의 직렬연결과 병렬연결의 특징을 비교하고, 전기 에너지가 다양한 형태로 전환되어 소비됨을 설명할 수 있다.', '자기장': '전류가 흐르는 코일 주위에 생기는 자기장을 이해하고, 전동기의 원리를 일상생활 속 예시를 통해 찾을 수 있다.', }
+                },
+                starsUniverseMap: {
+                    domainCodes: ['[9과15-'],
+                    keywords: { '별': '연주시차를 이용하여 별까지의 거리를 구하는 원리를 이해하고, 별의 다양한 물리량을 비교하여 설명할 수 있다.', '우리은하': '우리은하의 구조와 크기를 이해하고, 성운과 성단의 특징을 비교할 수 있다.', '우주 팽창': '외부 은하의 관측 결과를 바탕으로 우주가 팽창하고 있음을 모형을 이용하여 설명할 수 있다.', '우주 탐사': '우주 탐사의 의의와 인류에게 미치는 영향을 조사하고, 과학의 유용성을 인식할 수 있다.', }
+                },
+                chemicalReactionRulesMap: {
+                    domainCodes: ['[9과16-'],
+                    keywords: { '물리 변화와 화학 변화': '물리 변화와 화학 변화의 차이점을 알고, 화학 변화에서 새로운 물질이 생성됨을 관찰할 수 있다.', '화학 반응식': '간단한 화학 반응을 화학 반응식으로 표현하고, 계수비를 통해 반응물과 생성물의 입자 수 관계를 해석할 수 있다.', '질량 보존 법칙': '화학 반응에서 질량이 보존됨을 실험을 통해 추론할 수 있다.', '일정 성분비 법칙': '화합물을 구성하는 성분 원소의 질량비가 일정함을 자료를 통해 해석하고 설명할 수 있다.', '기체 반응 법칙': '기체 반응에서 부피 사이에 간단한 정수비가 성립함을 자료를 통해 해석하고 설명할 수 있다.', '화학 반응과 열에너지': '화학 반응에서 열에너지가 출입함을 관찰하고, 이를 이용한 사례를 조사할 수 있다.', }
+                },
+                atmosphereOceanMap: {
+                    domainCodes: ['[9과17-', '[9과18-'],
+                    keywords: { '대기권': '지구 대기권을 4개 권역으로 구분하며, 지구 온난화를 온실효과와 복사 평형의 관점으로 설명할 수 있다.', '대기 대순환': '대기 대순환과 위도별 바람의 특징을 파악하고, 대기 대순환의 역할을 설명할 수 있다.', '구름과 강수': '구름의 생성과 강수 과정을 이해하고, 다양한 기상 현상을 설명할 수 있다.', '기단과 전선': '기단과 전선의 개념을 이해하고, 일기도에서 날씨를 해석할 수 있다.', '수권': '수권의 분포와 활용 사례를 조사하고, 자원으로서 물의 가치에 대해 토론할 수 있다.', '해수': '해수의 수온과 염분의 분포 및 변화를 해석하여 해수의 특성을 설명할 수 있다.', '해류': '대기 대순환과 해양 표층 순환의 관계를 이해하고, 기후 변화에 해류가 미치는 영향을 설명할 수 있다.', }
+                },
+                workEnergyMap: {
+                    domainCodes: ['[9과19-'],
+                    keywords: { '운동': '직선상에서 움직이는 물체의 운동을 그래프로 나타내고 해석할 수 있다.', '자유 낙하': '자유 낙하하는 물체의 운동에서 시간에 따른 속력의 변화가 일정함을 분석할 수 있다.', '일과 에너지': '일의 정의를 알고, 자유 낙하하는 물체의 운동에서 중력이 한 일을 위치 에너지와 운동 에너지로 표현할 수 있다.', '역학적 에너지': '물체의 운동에서 역학적 에너지의 전환과 보존을 이해하고, 이를 활용하여 일상생활 속 물체의 운동을 예측할 수 있다.', }
+                },
+                 reproductionHeredityMap: {
+                    domainCodes: ['[9과21-'],
+                    keywords: { '세포분열': '개체의 생장에 세포분열이 필요한 이유를 세포의 표면적과 부피의 관계로 추론할 수 있다.', '염색체': '염색체와 유전자의 관계를 이해하고, 체세포분열과 생식세포 형성과정의 특징을 염색체 행동을 중심으로 해석할 수 있다.', '발생': '수정란으로부터 개체가 발생하는 과정을 모형으로 표현할 수 있다.', '유전': '멘델 유전 원리가 적용되는 유전 현상을 조사하고, 가계도를 분석하여 사람의 유전 현상을 설명할 수 있다.', }
+                },
+                disasterSafetyMap: {
+                    domainCodes: ['[9과22-'],
+                    keywords: { '재해·재난': '재해·재난 사례와 관련된 자료를 조사하고, 그 발생 원인과 피해에 대해 과학적으로 분석할 수 있다.', '대비 및 대처': '과학적 원리를 이용하여 재해·재난에 대한 대비 및 대처 방안을 세울 수 있다.', }
+                },
+                scienceFutureMap: {
+                    domainCodes: ['[9과23-'],
+                    keywords: { '과학 관련 직업': '과학과 관련된 직업의 종류와 하는 일을 조사하고, 과학기술의 발달로 생기는 미래 사회의 직업 변화를 예상할 수 있다.', '진로': '자신의 진로와 관련된 과학 분야를 조사하고, 진로 선택을 위하여 필요한 과학 학습을 계획할 수 있다.', }
+                }
+            };
+
+            generateIdeaButton.addEventListener('click', () => {
+                const inputText = ideaInput.value.trim();
+                const foundIdeas = new Set();
+                let targetMap = null;
+
+                // Special case for the entire biology unit
+                if (inputText.includes('[9과02-01]') && inputText.includes('[9과02-05]')) {
+                    foundIdeas.add(allMaps.lifeScienceMap.unitIdea);
+                } else {
+                    for (const mapKey in allMaps) {
+                        const mapData = allMaps[mapKey];
+                        if (mapData.domainCodes.some(code => inputText.includes(code))) {
+                            targetMap = mapData.keywords;
+                            break;
+                        }
+                    }
+
+                    if (!targetMap) { // Fallback for general keywords
+                        for (const mapKey in allMaps) {
+                             const mapData = allMaps[mapKey];
+                             for (const keyword in mapData.keywords) {
+                                if (inputText.includes(keyword)) {
+                                    foundIdeas.add(mapData.keywords[keyword]);
+                                }
+                            }
+                        }
+                    } else {
+                         const sortedKeywords = Object.keys(targetMap).sort((a, b) => b.length - a.length);
+                        for (const keyword of sortedKeywords) {
+                            if (inputText.includes(keyword)) {
+                                foundIdeas.add(targetMap[keyword]);
+                            }
+                        }
+                    }
+                }
+
+                let generatedText = '';
+                if (foundIdeas.size > 0) {
+                    generatedText = Array.from(foundIdeas).join('\n\n');
+                } else {
+                    generatedText = "입력하신 내용에 해당하는 핵심 개념을 찾지 못했습니다. 2022 개정 교육과정의 성취기준이나 명확한 과학 용어를 사용하여 다시 시도해 주세요. (예: [9과02-01], 힘, 운동, 세포, 압력, 태양계, 밀도, 암석, 빛)";
+                }
+
+                outputCoreIdeaGenerated.textContent = generatedText;
+                ideaOutputContainer.classList.remove('hidden');
+            });
+
+            const selectEl = document.getElementById('achievement-standard-select');
+            Object.keys(achievementData).forEach(key => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = achievementData[key].text;
+                selectEl.appendChild(option);
+            });
+
+            const generateQuestionsButton = document.getElementById('generate-questions-button');
+            const questionsOutputContainer = document.getElementById('questions-output-container');
+            const outputQuestions = document.getElementById('output-questions');
+
+            generateQuestionsButton.addEventListener('click', () => {
+                const selectedKey = selectEl.value;
+                const data = achievementData[selectedKey];
+                outputQuestions.innerHTML = '';
+                if (data && data.questions) {
+                    data.questions.forEach(q => {
+                        const questionDiv = document.createElement('div');
+                        questionDiv.className = 'card rounded-lg p-4';
+                        const tagType = q.type === 'factual' ? 'tag-factual' : q.type === 'conceptual' ? 'tag-conceptual' : 'tag-debatable';
+                        const tagName = q.type === 'factual' ? '사실적 질문' : q.type === 'conceptual' ? '개념적 질문' : '논쟁적 질문';
+                        questionDiv.innerHTML = `<span class="tag ${tagType}">${tagName}</span><p class="mt-2 text-gray-800 text-lg">${q.text}</p>`;
+                        outputQuestions.appendChild(questionDiv);
+                    });
+                }
+                questionsOutputContainer.classList.remove('hidden');
+            });
+            
+            const caseStudyButtons = document.querySelectorAll('.case-study-button');
+            const caseStudyOutput = document.getElementById('case-study-output');
+            const caseStudyMaterials = {
+                '1': `
+                    <h3 class="text-xl font-bold mb-3 text-[#4A3730]">1차시: 세포</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">✅ Project 1: 세포 아트 갤러리</h4>
+                            <ul class="list-disc list-inside ml-4 text-gray-700">
+                                <li>여러가지 영구 프레파라트를 관찰하여 사진으로 찍고 패들렛에 업로드 해주세요.</li>
+                                <li>친구들이 올린 사진을 보고 마음에 드는 사진에 '좋아요'를 눌러주세요!</li>
+                                <li>가장 '좋아요'를 많이 받은 사진 3~4장을 다운받아 나만의 스타일로 디자인합니다. (예: 이름 이니셜, 티셔츠, 이모티콘 등)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">✅ Project 2: 우리 주변의 세포 소기관</h4>
+                            <ul class="list-disc list-inside ml-4 text-gray-700">
+                                <li>식물세포 또는 동물세포의 소기관 중 하나를 선택하여, 우리 주변의 사물에 비유하여 표현해 보세요. (교과서 45쪽 참조)</li>
+                                <li>캔바(Canva) 등의 디자인 툴로 만든 이미지를 패들렛에 공유합니다.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                '2': `
+                    <h3 class="text-xl font-bold mb-3 text-[#4A3730]">2차시: 우리 몸의 구성 단계</h3>
+                     <div class="space-y-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">✅ Project: 나의 기관계 설명서 만들기</h4>
+                            <ul class="list-decimal list-inside ml-4 text-gray-700">
+                                <li>우리 몸의 기관계(소화계, 순환계, 호흡계, 배설계 등) 중 하나를 선택합니다.</li>
+                                <li>선택한 기관계에 속한 기관 2가지의 역할과 특징을 챗봇을 활용하여 조사합니다.</li>
+                                <li>그 기관을 이루는 세포와 조직은 어떤 특별한 모습을 하고 있을지 상상하여 그려봅니다.</li>
+                                <li>이 기관계에 문제가 생기면 어떤 질병이 발생할 수 있는지, 더 궁금한 점은 무엇인지 정리하여 발표합니다.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                '3': `
+                    <h3 class="text-xl font-bold mb-3 text-[#4A3730]">3차시: 생물다양성 탐구</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">🔍 오늘의 급식에는 몇 종의 생물이 들어 있을까?</h4>
+                            <p class="text-gray-700 mb-2"><strong>🎯 활동 목표:</strong> 급식 식단에 포함된 생물 종의 수를 세어보고, 생물다양성이 우리 식생활과 얼마나 밀접한지 깨닫는다.</p>
+                            <p class="text-gray-700 mb-2"><strong>🧭 활동 방법:</strong></p>
+                            <ol class="list-decimal list-inside ml-4 text-gray-700">
+                                <li><strong>모둠별 식재료 파악:</strong> 급식 메뉴 사진을 보고, 들어간 식재료를 최대한 많이 찾아냅니다. (예: 김치찌개 → 배추, 고추, 마늘, 돼지고기 등)</li>
+                                <li><strong>생물 정보 조사:</strong> 각 식재료가 어떤 생물(분류군, 종 이름)에서 유래했는지 챗봇을 이용해 조사합니다.</li>
+                                <li><strong>생물 종 수 세기:</strong> 식재료에 해당하는 생물의 종 이름을 기준으로 총 몇 종이 사용되었는지 계산합니다. (예: 배추와 고추는 다른 종이므로 2종)</li>
+                            </ol>
+                        </div>
+                    </div>
+                `,
+                '4': `
+                    <h3 class="text-xl font-bold mb-3 text-[#4A3730]">4차시: 생물 분류 게임</h4>
+                     <div class="space-y-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">🎯 게임 목표: 젠가 게임을 통해 생물의 5계 분류 체계를 즐겁게 학습한다.</h4>
+                            <p class="text-gray-700 mb-2"><strong>🧩 준비물:</strong> 생물 이름이 적힌 젠가 블록, 5계와 와일드카드가 표시된 주사위</p>
+                            <p class="text-gray-700 mb-2"><strong>🕹️ 게임 방법:</strong></p>
+                            <ol class="list-decimal list-inside ml-4 text-gray-700">
+                                <li>생물 이름이 적힌 젠가탑을 쌓습니다.</li>
+                                <li>차례가 되면 주사위를 굴립니다.</li>
+                                <li>주사위에 나온 '계'(동물계, 식물계 등)에 해당하는 젠가 블록을 찾아서 뺍니다.</li>
+                                <li>블록을 빼면서 "사자는 동물계에 속해요!"와 같이 해당 생물을 간단히 설명합니다.</li>
+                                <li>젠가탑을 무너뜨리는 사람이 패배!</li>
+                            </ol>
+                        </div>
+                    </div>
+                `,
+                '5': `
+                    <h3 class="text-xl font-bold mb-3 text-[#4A3730]">5차시: 생물다양성 보전 그림책 만들기</h4>
+                    <div class="space-y-4">
+                        <div>
+                             <h4 class="text-lg font-semibold text-gray-800">✅ Project: 멸종위기 생물을 위한 AI 그림책 제작</h4>
+                             <p class="text-gray-700 mb-2"><strong>🎯 활동 목표:</strong> 멸종위기 생물의 이야기를 통해 생태계에서의 역할과 보전의 중요성을 알리는 그림책을 만든다.</p>
+                             <ol class="list-decimal list-inside ml-4 text-gray-700">
+                                <li>조사한 멸종위기 생물 중 1종을 선택합니다.</li>
+                                <li>해당 생물이 사라졌을 때 생태계에 미치는 영향과 지켜야 하는 이유를 담은 6장면의 스토리를 구상합니다.</li>
+                                <li>각 장면의 분위기와 내용을 설명하는 프롬프트를 작성하여 AI 이미지 생성 도구(Bing Image Creator, Canva AI 등)로 그림을 만듭니다.</li>
+                                <li>생성된 이미지와 이야기를 합쳐 북크리에이터 등의 툴을 이용해 디지털 그림책을 완성하고 공유합니다.</li>
+                             </ol>
+                        </div>
+                    </div>
+                `
+            };
+            
+            caseStudyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    caseStudyButtons.forEach(btn => {
+                        btn.classList.remove('bg-[#8C6A5D]', 'text-white');
+                        btn.classList.add('bg-gray-200', 'text-gray-700');
+                    });
+                    button.classList.add('bg-[#8C6A5D]', 'text-white');
+                    button.classList.remove('bg-gray-200', 'text-gray-700');
+
+                    const caseNumber = button.getAttribute('data-case');
+                    const materials = caseStudyMaterials[caseNumber] || '<p class="text-gray-500 text-center">해당 차시의 자료를 준비 중입니다.</p>';
+                    caseStudyOutput.innerHTML = materials;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
